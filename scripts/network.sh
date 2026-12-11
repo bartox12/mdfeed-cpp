@@ -13,13 +13,16 @@ set -euo pipefail
 
 DAY=$1
 DROP=$2
-shift 2
+shift 2  # what is left in "$@" goes to the publisher
 BUILD=${BUILD:-build/release}
 OUT=${RESULTS:-results}/${NAME:-network_drop_${DROP}}
 mkdir -p "$OUT"
-EXTRA=("$@")
-HANDLER_ARGS=()
-for a in "${EXTRA[@]}"; do [[ $a == --unicast ]] && HANDLER_ARGS+=(--unicast); done
+# No arrays and ${1+"$@"} instead of "$@": macOS ships bash 3.2, which with `set -u` treats an empty
+# list of arguments as an unset variable.
+UNICAST=""
+for a in ${1+"$@"}; do
+  if [[ $a == --unicast ]]; then UNICAST=--unicast; fi
+done
 
 SERVER=""
 HANDLER=""
@@ -29,13 +32,13 @@ trap cleanup EXIT
 "$BUILD/snapshot_server" --json "$OUT/snapshot_server.json" >/dev/null 2>"$OUT/snapshot_server.log" &
 SERVER=$!
 sleep 0.5
-"$BUILD/handler" "${HANDLER_ARGS[@]}" --checkpoints "$OUT/checkpoints.bin" --json "$OUT/handler.json" \
+"$BUILD/handler" $UNICAST --checkpoints "$OUT/checkpoints.bin" --json "$OUT/handler.json" \
   >/dev/null 2>"$OUT/handler.log" &
 HANDLER=$!
 sleep 0.5
 
-echo "publisher: drop rate $DROP ${EXTRA[*]}"
-"$BUILD/publisher" --input "$DAY" --drop-rate "$DROP" --json "$OUT/publisher.json" "${EXTRA[@]}" >/dev/null
+echo "publisher: drop rate $DROP ${*:-}"
+"$BUILD/publisher" --input "$DAY" --drop-rate "$DROP" --json "$OUT/publisher.json" ${1+"$@"} >/dev/null
 wait "$HANDLER"   # stops by itself after the end-of-session heartbeat, once it is in sync
 HANDLER=""
 kill -INT "$SERVER"
