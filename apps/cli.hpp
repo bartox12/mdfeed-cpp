@@ -67,11 +67,13 @@ class Json {
   }
   Json& add(const std::string& key, const char* value) { return add(key, std::string(value)); }
   Json& add(const std::string& key, bool value) { return raw(key, value ? "true" : "false"); }
-  Json& add(const std::string& key, double value) {
-    std::ostringstream out;
-    out.precision(10);
-    out << value;
-    return raw(key, out.str());
+  Json& add(const std::string& key, double value) { return raw(key, number(value)); }
+  Json& add(const std::string& key, const std::vector<double>& values) {  // a JSON array
+    std::string out = "[";
+    for (std::size_t i = 0; i < values.size(); ++i) {
+      out += (i == 0 ? "" : ", ") + number(values[i]);
+    }
+    return raw(key, out + "]");
   }
   template <class T>
     requires std::is_integral_v<T>
@@ -103,6 +105,12 @@ class Json {
   Json& raw(const std::string& key, const std::string& value) {
     fields_.push_back("\"" + escape(key) + "\": " + value);
     return *this;
+  }
+  static std::string number(double value) {
+    std::ostringstream out;
+    out.precision(10);
+    out << value;
+    return out.str();
   }
   static std::string escape(const std::string& s) {
     std::string out;

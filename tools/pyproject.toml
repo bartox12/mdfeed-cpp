@@ -10,5 +10,22 @@ dependencies = [
     "polars>=2.2.0",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
 [tool.uv]
 package = false
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# pycodestyle errors, pyflakes, import order, bugbear (likely bugs), pyupgrade
+select = ["E", "F", "I", "B", "UP"]

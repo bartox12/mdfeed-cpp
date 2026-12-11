@@ -73,7 +73,7 @@ class LatencyHistogram {
   }
 
   [[nodiscard]] LatencySummary summary() const noexcept {
-    return {count_,          mean(),           min(),          percentile(50), percentile(90),
+    return {count_,         mean(),           min(), percentile(50), percentile(90),
             percentile(99), percentile(99.9), max_};
   }
 

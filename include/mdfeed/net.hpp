@@ -41,7 +41,7 @@ class Socket {
 
 // Where UDP packets go. `multicast` false means plain unicast to `address` (the fallback).
 struct UdpChannel {
-  std::string address = "239.255.0.1";    // multicast group (or unicast IP)
+  std::string address = "239.255.0.1";  // multicast group (or unicast IP)
   std::uint16_t port = 30001;
   std::string interface_ip = "127.0.0.1";  // local interface: 127.0.0.1 is the loopback (lo0)
   bool multicast = true;
@@ -64,7 +64,8 @@ void set_recv_timeout_ms(const Socket& socket, int milliseconds);
 [[nodiscard]] int recv_buffer_size(const Socket& socket);
 
 // Sends one datagram. If the kernel's send queue is full (ENOBUFS on macOS), waits briefly and
-// retries; returns how many retries that took.
+// retries; returns how many retries that took. "Nobody is listening" (ECONNREFUSED after an
+// earlier unicast datagram) is not an error for a feed and is not counted.
 std::uint64_t send_datagram(const Socket& socket, std::span<const std::byte> data);
 
 // Sends all bytes, looping over partial writes. Works for blocking and non-blocking sockets.
@@ -76,7 +77,8 @@ void send_all(const Socket& socket, std::span<const std::byte> data);
 
 // Non-blocking read: std::nullopt if nothing is available now, 0 if the TCP peer closed,
 // otherwise the number of bytes (for UDP: the size of one datagram).
-[[nodiscard]] std::optional<std::size_t> try_recv(const Socket& socket, std::span<std::byte> buffer);
+[[nodiscard]] std::optional<std::size_t> try_recv(const Socket& socket,
+                                                  std::span<std::byte> buffer);
 
 // Waits until the socket is readable or timeout_ms passes. Returns true if readable.
 [[nodiscard]] bool wait_readable(const Socket& socket, int timeout_ms);

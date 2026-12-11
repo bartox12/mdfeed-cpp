@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-01",
+  "symbol": "BTCUSDT",
+  "cpp_events": 3242441,
+  "cpp_crossed_events": 0,
+  "python_project_top3_every_event": {
+    "same_event_times": true,
+    "compared": 3242441,
+    "found": 3242441,
+    "exact_match": 3242441,
+    "exact_match_pct": 100.0,
+    "best_level_match_pct": 100.0,
+    "first_mismatch_timestamps": []
+  },
+  "tardis_snapshots_top25_sampled": {
+    "every_nth_snapshot": 100,
+    "compared": 20714,
+    "found": 20714,
+    "exact_match": 20714,
+    "exact_match_pct": 100.0,
+    "best_level_match_pct": 100.0,
+    "first_mismatch_timestamps": []
+  },
+  "tardis_snapshots_top3_all": {
+    "compared": 2071374,
+    "found": 2071374,
+    "exact_match": 2071374,
+    "exact_match_pct": 100.0,
+    "best_level_match_pct": 100.0,
+    "first_mismatch_timestamps": []
+  },
+  "tardis_quotes_best_bid_ask": {
+    "quotes": 1439837,
+    "compared": 1439837,
+    "found": 1439837,
+    "exact_match": 1439837,
+    "exact_match_pct": 100.0,
+    "best_level_match_pct": 100.0,
+    "first_mismatch_timestamps": []
+  }
+}

@@ -10,6 +10,9 @@
 //   --speed 1      real time (the exchange timestamps); --speed 100 = 100x faster than real time
 //   --rate N       at most N updates per second (0 = no limit)
 //   --limit N      only the first N updates
+//
+// Pacing works per packet: while the next update is not due yet, updates collect in the packet;
+// once we are more than kPacingSlackNs ahead of the schedule, the packet is sent and we sleep.
 #include <array>
 #include <chrono>
 #include <iostream>
@@ -23,6 +26,10 @@
 
 namespace mdfeed {
 namespace {
+
+// Being ahead of schedule by less than this is not worth a sleep (a sleep often lasts ~50 us
+// longer than asked): keep filling the packet instead.
+constexpr std::uint64_t kPacingSlackNs = 50'000;
 
 net::Socket connect_with_retry(const std::string& host, std::uint16_t port, int seconds) {
   for (int attempt = 0;; ++attempt) {
@@ -59,8 +66,9 @@ int run(const cli::Args& args) {
   net::Socket udp = net::udp_sender(channel, static_cast<int>(args.u64("ttl", 1)));
   net::Socket ingest;  // TCP to the snapshot server
   if (!args.has("no-snapshot-feed")) {
-    ingest = connect_with_retry(args.str("snapshot-host", "127.0.0.1"),
-                                static_cast<std::uint16_t>(args.u64("snapshot-ingest-port", 30002)), 10);
+    ingest =
+        connect_with_retry(args.str("snapshot-host", "127.0.0.1"),
+                           static_cast<std::uint16_t>(args.u64("snapshot-ingest-port", 30002)), 10);
   }
 
   std::mt19937_64 rng(args.u64("seed", 1));
@@ -86,7 +94,8 @@ int run(const cli::Args& args) {
   };
   const auto flush = [&] {
     if (batch_size == 0) return;
-    const std::size_t bytes = encode_packet(packet, batch[0].seq, 0, std::span(batch.data(), batch_size));
+    const std::size_t bytes =
+        encode_packet(packet, batch[0].seq, 0, std::span(batch.data(), batch_size));
     if (ingest.valid()) {
       net::send_all(ingest, std::span<const std::byte>(packet.data(), bytes));  // never dropped
     }
@@ -115,11 +124,12 @@ int run(const cli::Args& args) {
       std::uint64_t due = 0;
       if (speed > 0) {
         if (first_ts < 0) first_ts = u.ts_us;
-        due = wall_start + static_cast<std::uint64_t>(static_cast<double>(u.ts_us - first_ts) * 1000.0 / speed);
+        due = wall_start +
+              static_cast<std::uint64_t>(static_cast<double>(u.ts_us - first_ts) * 1000.0 / speed);
       } else if (rate > 0) {
         due = wall_start + static_cast<std::uint64_t>(static_cast<double>(messages) * 1e9 / rate);
       }
-      if (due > now_ns()) {
+      if (due > now_ns() + kPacingSlackNs) {
         flush();
         while (due > now_ns() + 100'000'000) {  // idle for more than 100 ms: say we are alive
           sleep_until_ns(now_ns() + 100'000'000);

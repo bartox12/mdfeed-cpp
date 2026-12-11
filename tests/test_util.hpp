@@ -147,7 +147,8 @@ inline std::vector<BookUpdate> random_stream(const StreamConfig& cfg) {
       if (size > 0 && uni(rng) < 0.8) {
         const auto k = static_cast<std::ptrdiff_t>(std::uniform_int_distribution<std::size_t>(
             0, std::min<std::size_t>(size - 1, 40))(rng));
-        price = bid ? std::next(book.bids.begin(), k)->first : std::next(book.asks.begin(), k)->first;
+        price =
+            bid ? std::next(book.bids.begin(), k)->first : std::next(book.asks.begin(), k)->first;
       }
     }
     if (price <= 0) {

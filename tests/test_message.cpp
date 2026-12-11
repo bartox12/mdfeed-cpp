@@ -1,5 +1,3 @@
-#include "mdfeed/message.hpp"
-
 #include <gtest/gtest.h>
 
 #include <array>
@@ -9,6 +7,7 @@
 #include <vector>
 
 #include "mdfeed/day_file.hpp"
+#include "mdfeed/message.hpp"
 #include "test_util.hpp"
 
 namespace mdfeed {
@@ -38,17 +37,17 @@ TEST(Message, DecodesHandWrittenBytes) {
   // A packet with one update, written byte by byte the way it travels on the wire
   // (little-endian), independent of our encoder.
   const std::array<unsigned char, 48> raw = {
-      0x4D, 0x44, 0x46, 0x31,                          // magic "MDF1"
-      0x01, 0x00,                                      // count = 1
-      0x00, 0x00,                                      // flags
-      0x2A, 0, 0, 0, 0, 0, 0, 0,                       // first_seq = 42
-      0x2A, 0, 0, 0, 0, 0, 0, 0,                       // seq = 42
-      0x40, 0x42, 0x0F, 0, 0, 0, 0, 0,                 // ts_us = 1,000,000
-      0x18, 0xE6, 0x0B, 0, 0, 0, 0, 0,                 // price = 779,800 ticks (77,980.0 USDT)
-      0xE8, 0x03, 0, 0,                                // qty = 1000 lots (1 BTC)
-      0x01,                                            // side = ask
-      0x02,                                            // flags = end of event
-      0x00, 0x00};                                     // reserved
+      0x4D, 0x44, 0x46, 0x31,              // magic "MDF1"
+      0x01, 0x00,                          // count = 1
+      0x00, 0x00,                          // flags
+      0x2A, 0,    0,    0,    0, 0, 0, 0,  // first_seq = 42
+      0x2A, 0,    0,    0,    0, 0, 0, 0,  // seq = 42
+      0x40, 0x42, 0x0F, 0,    0, 0, 0, 0,  // ts_us = 1,000,000
+      0x18, 0xE6, 0x0B, 0,    0, 0, 0, 0,  // price = 779,800 ticks (77,980.0 USDT)
+      0xE8, 0x03, 0,    0,                 // qty = 1000 lots (1 BTC)
+      0x01,                                // side = ask
+      0x02,                                // flags = end of event
+      0x00, 0x00};                         // reserved
   std::array<std::byte, 48> bytes{};
   for (std::size_t i = 0; i < raw.size(); ++i) bytes[i] = std::byte{raw[i]};
 
@@ -148,8 +147,8 @@ class DayFile : public ::testing::Test {
  protected:
   std::filesystem::path path_ =
       std::filesystem::temp_directory_path() /
-      ("mdfeed_test_" + std::string(::testing::UnitTest::GetInstance()->current_test_info()->name()) +
-       ".bin");
+      ("mdfeed_test_" +
+       std::string(::testing::UnitTest::GetInstance()->current_test_info()->name()) + ".bin");
   void TearDown() override { std::filesystem::remove(path_); }
 };
 

@@ -32,11 +32,11 @@ enum class FeedState : std::uint8_t { Synced, GapDetected, Recovering };
 const char* to_string(FeedState state) noexcept;
 
 struct FeedStats {
-  std::uint64_t messages_received = 0;       // every update handed to on_message
-  std::uint64_t messages_applied = 0;        // applied to the book (live or from the buffer)
-  std::uint64_t duplicates = 0;              // seq already applied: ignored
-  std::uint64_t gaps = 0;                    // SYNCED -> GAP_DETECTED transitions
-  std::uint64_t missing_at_detection = 0;    // sum of (seq - expected) when each gap was found
+  std::uint64_t messages_received = 0;     // every update handed to on_message
+  std::uint64_t messages_applied = 0;      // applied to the book (live or from the buffer)
+  std::uint64_t duplicates = 0;            // seq already applied: ignored
+  std::uint64_t gaps = 0;                  // SYNCED -> GAP_DETECTED transitions
+  std::uint64_t missing_at_detection = 0;  // sum of (seq - expected) when each gap was found
   std::uint64_t snapshots_requested = 0;
   std::uint64_t snapshots_applied = 0;
   std::uint64_t snapshots_insufficient = 0;  // did not lead back to SYNCED: asked again

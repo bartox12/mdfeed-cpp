@@ -1,0 +1,1 @@
+{"program": "publisher", "transport": "multicast", "address": "239.255.0.1", "port": 30001, "drop_rate": 0, "speed": 0, "messages": 79438130, "last_seq": 79438130, "packets_sent": 1765292, "packets_dropped": 0, "messages_dropped": 0, "heartbeats": 5, "send_retries_enobufs": 0, "seconds": 10.6978098, "messages_per_second": 7425644.268}

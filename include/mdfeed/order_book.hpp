@@ -76,17 +76,17 @@ class BookSide {
   [[nodiscard]] std::size_t far_split() const noexcept;  // first far level above the window
 
   Side side_;
-  std::size_t window_;          // number of prices covered by the arrays (power of two)
-  std::size_t margin_;          // re-center when the best price gets this close to an edge
-  Price base_ = 0;              // price of qty_[0]
-  bool placed_ = false;         // window is positioned at the first price we see
-  std::int64_t best_ = kNone;   // index of the best non-empty level inside the window
-  std::size_t count_ = 0;       // non-empty levels, window + far
+  std::size_t window_;         // number of prices covered by the arrays (power of two)
+  std::size_t margin_;         // re-center when the best price gets this close to an edge
+  Price base_ = 0;             // price of qty_[0]
+  bool placed_ = false;        // window is positioned at the first price we see
+  std::int64_t best_ = kNone;  // index of the best non-empty level inside the window
+  std::size_t count_ = 0;      // non-empty levels, window + far
   std::uint64_t recenters_ = 0;
-  std::vector<Qty> qty_;              // qty_[i] = size at price base_ + i (0 = empty)
-  std::vector<std::uint64_t> bits_;   // bit i set <=> qty_[i] != 0
-  std::vector<Level> far_;            // levels outside the window, sorted by price ascending
-  std::vector<Level> scratch_;        // only used by recenter()
+  std::vector<Qty> qty_;             // qty_[i] = size at price base_ + i (0 = empty)
+  std::vector<std::uint64_t> bits_;  // bit i set <=> qty_[i] != 0
+  std::vector<Level> far_;           // levels outside the window, sorted by price ascending
+  std::vector<Level> scratch_;       // only used by recenter()
 };
 
 // The book state needed to continue exactly from a snapshot: levels, plus two flags.

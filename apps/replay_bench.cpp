@@ -132,11 +132,6 @@ int throughput(const Args& args, DayFileReader& reader, std::vector<BookUpdate>&
     std::cerr << "pass " << pass + 1 << "/" << repeat << ": compute " << compute_s.back()
               << " s, file read " << io_s.back() << " s\n";
   }
-  std::string passes = "[";
-  for (std::size_t i = 0; i < compute_s.size(); ++i) {
-    passes += (i ? ", " : "") + std::to_string(compute_s[i]);
-  }
-  passes += "]";
   const auto median = [](std::vector<double> v) {
     std::sort(v.begin(), v.end());
     return v[v.size() / 2];
@@ -144,23 +139,24 @@ int throughput(const Args& args, DayFileReader& reader, std::vector<BookUpdate>&
   const double compute = median(compute_s);
   const double io = median(io_s);
 
-  cli::emit(args, Json()
-                      .add("mode", "throughput")
-                      .add("build", build_info())
-                      .add("messages", c.messages)
-                      .add("events", c.events)
-                      .add("crossed_events", c.crossed_events)
-                      .add("top_levels_copied_per_event", top_n)
-                      .add("passes", repeat)
-                      .add("compute_seconds_per_pass", passes)
-                      .add("compute_seconds_median", compute)
-                      .add("compute_seconds_min", *std::min_element(compute_s.begin(), compute_s.end()))
-                      .add("messages_per_second_median", static_cast<double>(c.messages) / compute)
-                      .add("ns_per_message_median", compute * 1e9 / static_cast<double>(c.messages))
-                      .add("file_read_seconds_median", io)
-                      .add("end_to_end_seconds_median", compute + io)
-                      .add("heap_allocations_in_replay_loop", allocations)
-                      .add("final_book", final_book));
+  cli::emit(args,
+            Json()
+                .add("mode", "throughput")
+                .add("build", build_info())
+                .add("messages", c.messages)
+                .add("events", c.events)
+                .add("crossed_events", c.crossed_events)
+                .add("top_levels_copied_per_event", top_n)
+                .add("passes", repeat)
+                .add("compute_seconds_per_pass", compute_s)
+                .add("compute_seconds_median", compute)
+                .add("compute_seconds_min", *std::min_element(compute_s.begin(), compute_s.end()))
+                .add("messages_per_second_median", static_cast<double>(c.messages) / compute)
+                .add("ns_per_message_median", compute * 1e9 / static_cast<double>(c.messages))
+                .add("file_read_seconds_median", io)
+                .add("end_to_end_seconds_median", compute + io)
+                .add("heap_allocations_in_replay_loop", allocations)
+                .add("final_book", final_book));
   return 0;
 }
 
@@ -200,7 +196,7 @@ int update_latency(const Args& args, DayFileReader& reader, std::vector<BookUpda
 // ---------------------------------------------------------------------------- event latency
 int event_latency(const Args& args, DayFileReader& reader, std::vector<BookUpdate>& buf) {
   const ClockInfo clock = measure_clock();
-  LatencyHistogram hist(1'000'000);  // 1 ns buckets up to 1 ms
+  LatencyHistogram hist(1'000'000);      // 1 ns buckets up to 1 ms
   LatencyHistogram per_update(100'000);  // event time / updates in the event
   OrderBook book;
   std::uint64_t messages = 0;
@@ -299,7 +295,8 @@ int dump(const Args& args, DayFileReader& reader, std::vector<BookUpdate>& buf) 
 int verify(const Args& args, DayFileReader& reader, std::vector<BookUpdate>& buf) {
   const auto checkpoints = read_checkpoints(args.required("checkpoints"));
   std::size_t k = 0;
-  std::uint64_t matched = 0, mismatched = 0, by_kind[4] = {0, 0, 0, 0}, ok_by_kind[4] = {0, 0, 0, 0};
+  std::uint64_t matched = 0, mismatched = 0, by_kind[4] = {0, 0, 0, 0},
+                ok_by_kind[4] = {0, 0, 0, 0};
   OrderBook book;
   while (k < checkpoints.size()) {
     const std::size_t n = reader.read(buf);
@@ -320,15 +317,20 @@ int verify(const Args& args, DayFileReader& reader, std::vector<BookUpdate>& buf
     }
   }
   const std::uint64_t not_reached = checkpoints.size() - k;
-  cli::emit(args, Json()
-                      .add("mode", "verify")
-                      .add("checkpoints", checkpoints.size())
-                      .add("matched", matched)
-                      .add("mismatched", mismatched)
-                      .add("not_reached", not_reached)
-                      .add("after_recovery", Json().add("total", by_kind[kAfterRecovery]).add("matched", ok_by_kind[kAfterRecovery]))
-                      .add("periodic", Json().add("total", by_kind[kPeriodic]).add("matched", ok_by_kind[kPeriodic]))
-                      .add("final", Json().add("total", by_kind[kFinal]).add("matched", ok_by_kind[kFinal])));
+  cli::emit(
+      args,
+      Json()
+          .add("mode", "verify")
+          .add("checkpoints", checkpoints.size())
+          .add("matched", matched)
+          .add("mismatched", mismatched)
+          .add("not_reached", not_reached)
+          .add("after_recovery", Json()
+                                     .add("total", by_kind[kAfterRecovery])
+                                     .add("matched", ok_by_kind[kAfterRecovery]))
+          .add("periodic",
+               Json().add("total", by_kind[kPeriodic]).add("matched", ok_by_kind[kPeriodic]))
+          .add("final", Json().add("total", by_kind[kFinal]).add("matched", ok_by_kind[kFinal])));
   return mismatched == 0 && not_reached == 0 ? 0 : 1;
 }
 

@@ -26,17 +26,17 @@ enum class Side : std::uint8_t { Bid = 0, Ask = 1 };
 
 // Bits of BookUpdate::flags.
 inline constexpr std::uint8_t kFlagSnapshot = 1U << 0;    // row of an exchange snapshot
-inline constexpr std::uint8_t kFlagEndOfEvent = 1U << 1;  // last update with this exchange timestamp
+inline constexpr std::uint8_t kFlagEndOfEvent = 1U << 1;  // last update with its exchange timestamp
 
 // One L2 update: "the total size resting at `price` on `side` is now `qty`".
 // qty == 0 means the price level is gone. This is the absolute size, not a change.
 struct BookUpdate {
-  Seq seq = 0;              // assigned by the publisher, no gaps at the source
-  std::int64_t ts_us = 0;   // exchange timestamp, microseconds since 1970-01-01 UTC
-  Price price = 0;          // ticks
-  std::uint32_t qty = 0;    // lots (largest level of the day: 987,574 lots, far below 2^32)
+  Seq seq = 0;             // assigned by the publisher, no gaps at the source
+  std::int64_t ts_us = 0;  // exchange timestamp, microseconds since 1970-01-01 UTC
+  Price price = 0;         // ticks
+  std::uint32_t qty = 0;   // lots (largest level of the day: 987,574 lots, far below 2^32)
   Side side = Side::Bid;
-  std::uint8_t flags = 0;   // kFlagSnapshot | kFlagEndOfEvent
+  std::uint8_t flags = 0;  // kFlagSnapshot | kFlagEndOfEvent
   std::uint16_t reserved = 0;
 
   friend bool operator==(const BookUpdate&, const BookUpdate&) = default;
@@ -54,10 +54,10 @@ struct FileHeader {
   std::array<char, 8> magic = kFileMagic;
   std::uint32_t version = 1;
   std::uint32_t record_size = sizeof(BookUpdate);
-  std::uint64_t count = 0;            // number of records after the header
-  std::int64_t tick_size_e9 = 0;      // tick size in units of 1e-9 (0.1 -> 100'000'000)
-  std::int64_t lot_size_e9 = 0;       // lot size in units of 1e-9 (0.001 -> 1'000'000)
-  std::array<char, 24> symbol = {};   // zero-padded, e.g. "BTCUSDT"
+  std::uint64_t count = 0;           // number of records after the header
+  std::int64_t tick_size_e9 = 0;     // tick size in units of 1e-9 (0.1 -> 100'000'000)
+  std::int64_t lot_size_e9 = 0;      // lot size in units of 1e-9 (0.001 -> 1'000'000)
+  std::array<char, 24> symbol = {};  // zero-padded, e.g. "BTCUSDT"
 };
 static_assert(sizeof(FileHeader) == 64);
 static_assert(std::is_trivially_copyable_v<FileHeader>);

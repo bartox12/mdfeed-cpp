@@ -35,7 +35,8 @@ class Server {
  public:
   explicit Server(const cli::Args& args)
       : ip_(args.str("ip", "127.0.0.1")),
-        ingest_listener_(net::tcp_listen(ip_, static_cast<std::uint16_t>(args.u64("ingest-port", 30002)))),
+        ingest_listener_(
+            net::tcp_listen(ip_, static_cast<std::uint16_t>(args.u64("ingest-port", 30002)))),
         client_listener_(net::tcp_listen(ip_, static_cast<std::uint16_t>(args.u64("port", 30003)))),
         in_(1U << 20) {
     net::set_nonblocking(ingest_listener_);
@@ -69,7 +70,8 @@ class Server {
         .add("ingest_sequence_errors", sequence_errors_)
         .add("publisher_sessions", sessions_)
         .add("snapshots_served", serve_ns_.size())
-        .add("levels_per_snapshot_last", static_cast<std::uint64_t>(snapshot_.bids.size() + snapshot_.asks.size()))
+        .add("levels_per_snapshot_last",
+             static_cast<std::uint64_t>(snapshot_.bids.size() + snapshot_.asks.size()))
         .add("bytes_per_snapshot_last", static_cast<std::uint64_t>(out_.size()))
         .add("serve_us", summarize_us(serve_ns_));
   }

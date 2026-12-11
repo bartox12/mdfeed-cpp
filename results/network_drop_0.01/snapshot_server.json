@@ -1,0 +1,1 @@
+{"program": "snapshot_server", "messages_applied": 79438130, "last_seq": 79438130, "ingest_sequence_errors": 0, "publisher_sessions": 1, "snapshots_served": 18422, "levels_per_snapshot_last": 39119, "bytes_per_snapshot_last": 625936, "serve_us": {"count": 18422, "mean": 93.45413093, "min": 29, "p50": 97, "p90": 112, "p99": 127, "p99_9": 168, "max": 227}}

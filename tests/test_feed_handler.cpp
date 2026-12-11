@@ -1,12 +1,11 @@
 // Gap detection and recovery, simulated without any network: we decide which messages "arrive"
 // and play the snapshot server ourselves with a reference book.
-#include "mdfeed/feed_handler.hpp"
-
 #include <gtest/gtest.h>
 
 #include <random>
 #include <vector>
 
+#include "mdfeed/feed_handler.hpp"
 #include "test_util.hpp"
 
 namespace mdfeed {
@@ -24,7 +23,8 @@ std::vector<BookUpdate> small_stream() {
   };
   for (Seq seq = 5; seq <= 20; ++seq) {
     const bool bid = seq % 2 == 1;
-    s.push_back(make_update(seq, bid ? Side::Bid : Side::Ask, bid ? 100 - Price(seq % 4) : 101 + Price(seq % 4),
+    s.push_back(make_update(seq, bid ? Side::Bid : Side::Ask,
+                            bid ? 100 - Price(seq % 4) : 101 + Price(seq % 4),
                             static_cast<std::uint32_t>(seq % 3 == 0 ? 0 : seq)));
   }
   return s;
@@ -135,9 +135,9 @@ TEST(FeedHandler, HoleInBufferAfterSnapshotLeadsToAnotherRequest) {
   deliver(h, s, 1, 5);
   EXPECT_TRUE(h.on_message(s[7]));  // seq 8 (6-7 lost)
   h.on_snapshot_requested();
-  EXPECT_FALSE(h.on_message(s[8]));   // 9
-  EXPECT_FALSE(h.on_message(s[10]));  // 11 (10 lost during the recovery)
-  EXPECT_FALSE(h.on_message(s[11]));  // 12
+  EXPECT_FALSE(h.on_message(s[8]));               // 9
+  EXPECT_FALSE(h.on_message(s[10]));              // 11 (10 lost during the recovery)
+  EXPECT_FALSE(h.on_message(s[11]));              // 12
   EXPECT_TRUE(h.on_snapshot(snapshot_at(s, 8)));  // applies 9, then stops at the hole
   EXPECT_EQ(h.last_seq(), 9U);
   EXPECT_EQ(h.buffered_now(), 2U);
@@ -164,7 +164,7 @@ TEST(FeedHandler, SnapshotNewerThanTheWholeBuffer) {
 TEST(FeedHandler, HeartbeatRevealsLostLastMessages) {
   const auto s = small_stream();
   FeedHandler h;
-  deliver(h, s, 1, 18);  // 19 and 20 lost, nothing else follows
+  deliver(h, s, 1, 18);              // 19 and 20 lost, nothing else follows
   EXPECT_FALSE(h.on_heartbeat(19));  // "next is 19": we are up to date
   EXPECT_TRUE(h.on_heartbeat(21));   // "next is 21": we missed two
   EXPECT_EQ(h.stats().missing_at_detection, 2U);
@@ -255,6 +255,7 @@ TEST_P(RandomLoss, EveryRecoveryEndsWithTheExactBook) {
 
     bool need_snapshot = false;
     std::uint64_t verified = 0;
+    std::uint64_t dropped = 0;  // packets that never arrived
     while (pos < stream.size()) {
       const std::size_t n = std::min(packet_size(rng), stream.size() - pos);
       const std::size_t first = pos;
@@ -263,6 +264,8 @@ TEST_P(RandomLoss, EveryRecoveryEndsWithTheExactBook) {
         for (std::size_t i = first; i < first + n; ++i) {
           need_snapshot = h.on_message(stream[i]) || need_snapshot;
         }
+      } else {
+        ++dropped;
       }
       if (need_snapshot) {
         h.on_snapshot_requested();
@@ -290,7 +293,11 @@ TEST_P(RandomLoss, EveryRecoveryEndsWithTheExactBook) {
     EXPECT_EQ(h.last_seq(), stream.size());
     EXPECT_TRUE(h.book() == book_at(stream, stream.size()));
     EXPECT_EQ(verified, h.stats().recoveries);
-    if (drop_rate > 0) {
+    // Every gap needs at least one lost packet, and a lost packet is always noticed. (Whether a
+    // packet is lost at all depends on the random numbers: with 0.1% loss and ~1,700 packets per
+    // run, a run without any loss is likely, and libstdc++ / libc++ give different sequences.)
+    EXPECT_LE(h.stats().gaps, dropped);
+    if (dropped > 0) {
       EXPECT_GT(h.stats().gaps, 0U);
     } else {
       EXPECT_EQ(h.stats().gaps, 0U);

@@ -1,0 +1,1 @@
+{"mode": "verify", "checkpoints": 18502, "matched": 18502, "mismatched": 0, "not_reached": 0, "after_recovery": {"total": 18422, "matched": 18422}, "periodic": {"total": 79, "matched": 79}, "final": {"total": 1, "matched": 1}}

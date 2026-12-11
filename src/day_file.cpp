@@ -62,9 +62,8 @@ void write_day_file(const std::string& path, std::span<const BookUpdate> updates
               header.symbol.begin());
   const FilePtr f = open_file(path, "wb");
   if (std::fwrite(&header, sizeof(header), 1, f.get()) != 1 ||
-      (!updates.empty() &&
-       std::fwrite(updates.data(), sizeof(BookUpdate), updates.size(), f.get()) !=
-           updates.size())) {
+      (!updates.empty() && std::fwrite(updates.data(), sizeof(BookUpdate), updates.size(),
+                                       f.get()) != updates.size())) {
     throw std::runtime_error("cannot write " + path);
   }
 }

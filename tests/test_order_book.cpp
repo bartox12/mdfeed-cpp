@@ -1,10 +1,9 @@
-#include "mdfeed/order_book.hpp"
-
 #include <gtest/gtest.h>
 
 #include <array>
 
 #include "mdfeed/alloc_counter.hpp"
+#include "mdfeed/order_book.hpp"
 #include "test_util.hpp"
 
 namespace mdfeed {
@@ -73,8 +72,8 @@ TEST(OrderBook, LevelsAtBitmapWordBoundaries) {
   // the first or last bit of a 64-bit bitmap word: the edge cases of the bit shifts.
   const Price p0 = 1'000'000;
   const std::vector<std::vector<Level>> cases = {
-      {{p0, 1}, {p0 + 63, 2}, {p0 + 64, 3}, {p0 + 127, 4}},   // asks, best (lowest) first
-      {{p0, 1}, {p0 - 1, 2}, {p0 - 64, 3}, {p0 - 65, 4}},     // bids, best (highest) first
+      {{p0, 1}, {p0 + 63, 2}, {p0 + 64, 3}, {p0 + 127, 4}},  // asks, best (lowest) first
+      {{p0, 1}, {p0 - 1, 2}, {p0 - 64, 3}, {p0 - 65, 4}},    // bids, best (highest) first
   };
   for (const Side side : {Side::Ask, Side::Bid}) {
     const auto& levels = cases[side == Side::Ask ? 0 : 1];
@@ -115,15 +114,15 @@ TEST(OrderBook, TopNIsOrderedBestFirst) {
 TEST(OrderBook, FarLevelsOutsideTheWindow) {
   OrderBook book(small_window(64));  // window of 64 ticks around the first price
   book.set(Side::Bid, 1000, 1);
-  book.set(Side::Bid, 10, 2);         // far below the window
-  book.set(Side::Bid, 5, 3);          // further below
+  book.set(Side::Bid, 10, 2);  // far below the window
+  book.set(Side::Bid, 5, 3);   // further below
   EXPECT_EQ(book.bids().far_count(), 2U);
   EXPECT_EQ(levels_of(book.bids()), (std::vector<Level>{{1000, 1}, {10, 2}, {5, 3}}));
   EXPECT_EQ(book.bids().qty_at(10), 2);
 
   book.set(Side::Bid, 10, 4);  // change a far level
   EXPECT_EQ(book.bids().qty_at(10), 4);
-  book.set(Side::Bid, 5, 0);   // remove a far level
+  book.set(Side::Bid, 5, 0);  // remove a far level
   EXPECT_EQ(levels_of(book.bids()), (std::vector<Level>{{1000, 1}, {10, 4}}));
 }
 

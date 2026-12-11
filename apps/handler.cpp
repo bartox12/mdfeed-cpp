@@ -205,7 +205,8 @@ int run(const cli::Args& args) {
                       .add("program", "handler")
                       .add("transport", multicast ? "multicast" : "unicast")
                       .add("receive_buffer_bytes", net::recv_buffer_size(udp))
-                      .add("finished_cleanly", end_seen && !timed_out && feed.state() == FeedState::Synced)
+                      .add("finished_cleanly",
+                           end_seen && !timed_out && feed.state() == FeedState::Synced)
                       .add("state", to_string(feed.state()))
                       .add("last_seq", feed.last_seq())
                       .add("publisher_last_seq", last)

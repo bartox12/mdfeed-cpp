@@ -179,6 +179,12 @@ std::uint64_t send_datagram(const Socket& socket, std::span<const std::byte> dat
     if (errno == EINTR) {
       continue;
     }
+    if (errno == ECONNREFUSED) {
+      // Unicast only: an earlier datagram reached a port nobody listens on (ICMP "port
+      // unreachable"), e.g. the handler has already stopped. For a UDP feed that is not an
+      // error. Reporting it clears it, so this datagram is simply sent again.
+      continue;
+    }
     if (errno == ENOBUFS || errno == EAGAIN || errno == EWOULDBLOCK) {
       ++retries;  // the interface queue is full: give the receiver a moment
       std::this_thread::yield();

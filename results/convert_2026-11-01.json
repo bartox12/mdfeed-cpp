@@ -1,0 +1,20 @@
+{
+  "input": "2026-11-01.parquet",
+  "output": "BTCUSDT_2026-11-01.bin",
+  "symbol": "BTCUSDT",
+  "date": "2026-11-01",
+  "tick": 0.1,
+  "lot": 0.001,
+  "rows": 79438130,
+  "snapshot_rows": 2007,
+  "snapshot_blocks": 1,
+  "events": 3242441,
+  "removals_qty_0": 7260093,
+  "timestamp_decreases": 0,
+  "price_ticks_min": 5568,
+  "price_ticks_max": 45297640,
+  "qty_lots_max": 987574,
+  "max_tick_rounding_error": 1.862645149230957e-09,
+  "max_lot_rounding_error": 1.1641532182693481e-10,
+  "bytes": 2542020224
+}

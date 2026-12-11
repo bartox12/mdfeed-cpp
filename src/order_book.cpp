@@ -193,8 +193,8 @@ void BookSide::clear() noexcept {
 }
 
 std::size_t BookSide::far_split() const noexcept {
-  return static_cast<std::size_t>(
-      std::lower_bound(far_.begin(), far_.end(), base_, price_less) - far_.begin());
+  return static_cast<std::size_t>(std::lower_bound(far_.begin(), far_.end(), base_, price_less) -
+                                  far_.begin());
 }
 
 void BookSide::place_window(Price center) noexcept {
@@ -316,7 +316,8 @@ bool operator==(const OrderBook& a, const OrderBook& b) noexcept {
       return false;
     }
     // Same number of levels and every level of x is in y with the same size => same sets.
-    const bool same = x.for_each([&y](const Level& level) { return y.qty_at(level.price) == level.qty; });
+    const bool same =
+        x.for_each([&y](const Level& level) { return y.qty_at(level.price) == level.qty; });
     if (!same) {
       return false;
     }
